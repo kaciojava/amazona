@@ -104,6 +104,8 @@ userRouter.put(
         isSeller: user.isSeller,
         token: generateToken(updatedUser),
       });
+    } else {
+      res.status(404).send({ message: 'User Not Found' });
     }
   })
 );

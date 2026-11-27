@@ -1,3 +1,75 @@
+# Amazona — Qualidade de Software, Testes e CI
+
+Fork do projeto [basir/amazona](https://github.com/basir/amazona) (e-commerce MERN: React + Node/Express + MongoDB), ao qual foi adicionada uma **suíte de testes automatizados** e um **pipeline de Integração Contínua** com GitHub Actions.
+
+> O README original do projeto continua mais abaixo, na seção "README original".
+
+## Descrição do sistema
+
+Loja virtual com cadastro/login (JWT), catálogo de produtos (busca, filtros, paginação, avaliações), pedidos com pagamento (PayPal) e painel de administrador/vendedor. Os testes cobrem o **backend** (API Express + MongoDB).
+
+## Pré-requisitos
+
+- Node.js 20 ou superior (testado com 22)
+- MongoDB em execução local na porta 27017 (ou uma URL própria em `MONGODB_URL`)
+
+## Instalação
+
+```bash
+git clone <URL-DO-SEU-REPOSITORIO>
+cd amazona
+npm install
+```
+
+Por padrão os testes usam o banco `mongodb://127.0.0.1:27017/amazona_test`. Para usar outro, defina a variável (o nome do banco **precisa conter "test"**, trava de segurança para não apagar dados reais):
+
+```bash
+export MONGODB_URL="mongodb://127.0.0.1:27017/meu_banco_test"
+```
+
+## Como rodar os testes
+
+| Categoria | Comando | Precisa de MongoDB? |
+|---|---|---|
+| Unitários | `npm run test:unit` | Não |
+| Integração | `npm run test:integration` | Sim |
+| Sistema (ponta a ponta) | `npm run test:system` | Sim |
+| Regressão | `npm run test:regression` | Sim |
+| **Todos** | `npm test` | Sim |
+| Todos + cobertura | `npm run test:coverage` | Sim |
+
+O relatório no terminal mostra cada teste aprovado/reprovado e o tempo de execução.
+
+## O que cada categoria testa
+
+- **Unitários** (`tests/unit/`): funções isoladas (`utils.js`: token JWT, middlewares de permissão, template de e-mail) e regras dos schemas. Sem banco; o Mailgun é substituído por mock.
+- **Integração** (`tests/integration/`): rotas Express + autenticação + modelos + MongoDB real, com cenários de sucesso e de erro (401, 400, 404, 500). O envio de e-mail é mockado.
+- **Sistema** (`tests/system/`): sobe o servidor de verdade (`node backend/server.js`) e percorre a jornada cadastro → login → produtos → pedido → pagamento → entrega, reiniciando o servidor no final para provar a persistência.
+- **Regressão** (`tests/regression/`): um teste para cada bug real encontrado e corrigido (BUG-001 e BUG-002). Além disso, a suíte inteira roda a cada push, protegendo o que já funcionava.
+
+## Integração Contínua
+
+O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) dispara em `push` e `pull_request` nas branches `main`/`master`. Ele faz checkout, instala Node e dependências, sobe um MongoDB como serviço e executa unitários, integração, sistema e regressão. Qualquer teste reprovado deixa o job vermelho.
+
+### Como demonstrar a regressão
+
+1. Em `backend/routers/orderRouter.js`, quebre de propósito a validação do carrinho vazio (por exemplo, troque `400` por `200`).
+2. Faça commit e push: na aba **Actions** o CI fica ❌ vermelho.
+3. Desfaça a alteração, commit e push: o CI volta a ficar ✅ verde.
+
+## Bugs encontrados durante os testes
+
+- **BUG-001:** `POST /api/orders` sem `orderItems` retornava 500 (TypeError). Agora retorna 400 "Cart is empty".
+- **BUG-002:** `PUT /api/users/profile` ficava sem resposta quando o usuário do token já não existia. Agora retorna 404.
+
+## Alteração estrutural
+
+O arquivo `backend/server.js` foi dividido: o app Express passou para `backend/app.js` (sem conectar no banco nem abrir porta), para que os testes possam importá-lo. O `server.js` continua conectando no MongoDB, abrindo a porta e o Socket.IO, então o comportamento da aplicação não mudou.
+
+---
+
+# README original
+
 # Amazona ECommerce Website
 ![amazona](/template/images/amazona.jpg)
 

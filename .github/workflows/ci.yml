@@ -1,0 +1,55 @@
+# Pipeline de Integração Contínua (CI)
+# Roda sozinho no GitHub a cada push ou pull request na branch principal.
+# Se QUALQUER teste falhar, o job fica vermelho (❌) e bloqueia/sinaliza o problema.
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+
+    # Serviço auxiliar: sobe um MongoDB de verdade ao lado do job,
+    # necessário para os testes de integração, sistema e regressão.
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Os testes só aceitam bancos com "test" no nome (trava de segurança)
+      MONGODB_URL: mongodb://127.0.0.1:27017/amazona_test
+
+    steps:
+      # 1. Checkout: baixa o código do repositório para a máquina do GitHub
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      # 2. Ambiente: instala o Node.js e as dependências (npm ci = instalação exata do lock)
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependências
+        run: npm ci
+
+      # 3. Testes: cada categoria em um passo separado para facilitar ver onde falhou
+      - name: Testes unitários
+        run: npm run test:unit
+      - name: Testes de integração
+        run: npm run test:integration
+      - name: Testes de sistema (ponta a ponta)
+        run: npm run test:system
+      - name: Testes de regressão
+        run: npm run test:regression
