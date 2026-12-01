@@ -12,7 +12,7 @@ export const generateToken = (user) => {
     },
     process.env.JWT_SECRET || 'somethingsecret',
     {
-      expiresIn: '40d',
+      expiresIn: '30d',
     }
   );
 };
