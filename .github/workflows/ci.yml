@@ -1,6 +1,6 @@
-# Pipeline de Integração Contínua (CI)
-# Roda sozinho no GitHub a cada push ou pull request na branch principal.
-# Se QUALQUER teste falhar, o job fica vermelho (❌) e bloqueia/sinaliza o problema.
+# pipeline de integração contínua (CI)
+# roda sozinho no GitHub a cada push ou pull request na branch principal
+# se QUALQUER teste falhar, o job fica vermelho (❌) e bloqueia/sinaliza o problema
 name: CI
 
 on:
@@ -13,7 +13,7 @@ jobs:
   testes:
     runs-on: ubuntu-latest
 
-    # Serviço auxiliar: sobe um MongoDB de verdade ao lado do job,
+    # sobe um MongoDB de verdade ao lado do job,
     # necessário para os testes de integração, sistema e regressão.
     services:
       mongo:
@@ -27,15 +27,15 @@ jobs:
           --health-retries 10
 
     env:
-      # Os testes só aceitam bancos com "test" no nome (trava de segurança)
+      # os testes só aceitam bancos com "test" no nome (trava de segurança)
       MONGODB_URL: mongodb://127.0.0.1:27017/amazona_test
 
     steps:
-      # 1. Checkout: baixa o código do repositório para a máquina do GitHub
+      # checkout: baixa o código do repositório para a máquina do GitHub
       - name: Checkout do código
         uses: actions/checkout@v4
 
-      # 2. Ambiente: instala o Node.js e as dependências (npm ci = instalação exata do lock)
+      # ambiente: instala o Node.js e as dependências (npm ci = instalação exata do lock)
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
@@ -44,7 +44,7 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      # 3. Testes: cada categoria em um passo separado para facilitar ver onde falhou
+      # testes: cada categoria em um passo separado para facilitar ver onde falhou
       - name: Testes unitários
         run: npm run test:unit
       - name: Testes de integração

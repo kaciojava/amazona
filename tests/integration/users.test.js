@@ -1,6 +1,5 @@
 // TESTES DE INTEGRAÇÃO - rotas de usuários
-// Aqui as camadas trabalham juntas: rota (Express) -> middleware de auth -> modelo -> MongoDB real.
-// O Supertest chama o app Express direto em memória (sem abrir porta).
+// Aqui as camadas trabalham juntas rota (Express) -> middleware de auth -> modelo -> MongoDB real. O Supertest chama o app Express direto em memória (sem abrir porta).
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import request from 'supertest';
 import app from '../../backend/app.js';

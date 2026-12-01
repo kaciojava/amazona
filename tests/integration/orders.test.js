@@ -1,6 +1,5 @@
 // TESTES DE INTEGRAÇÃO - rotas de pedidos
-// O envio de e-mail (Mailgun) é um serviço EXTERNO, então é trocado por um mock.
-// Todo o resto (rota, auth, modelo, MongoDB) é real.
+// O envio de e-mail é um serviço externo, então é trocado por um mock. Todo o resto (rota, auth, modelo, MongoDB) é real.
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from 'vitest';
 import request from 'supertest';
 
